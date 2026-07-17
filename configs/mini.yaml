@@ -1,0 +1,23 @@
+# Main model. This is the preset the engineering report is built around.
+# Ported verbatim from the notebook (Section 4 preset + Section 8 training run).
+name: mini
+
+model:
+  n_embd: 384
+  n_head: 6
+  n_layer: 6
+  block_size: 256
+
+training:
+  dropout: 0.2
+  batch_size: 64
+  max_iters: 5000
+  max_lr: 3.0e-4
+  warmup_iters: 200
+  eval_interval: 250
+  eval_iters: 50
+  weight_decay: 0.1
+  grad_clip: 1.0
+
+pos_type: learned      # learned | sinusoidal | rope
+activation: gelu       # gelu | relu | silu

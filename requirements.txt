@@ -1,0 +1,6 @@
+torch>=2.0
+tiktoken
+matplotlib
+pyyaml
+numpy
+streamlit  # Phase 3 interactive demo (app.py)

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Generated run artifacts (legacy top-level layout)
+checkpoints/*.pt
+plots/*.png
+reports/*.json
+reports/*.txt
+logs/*.log
+
+# Phase 2 per-run experiment outputs (experiments/<name>/...).
+# Only generated artifact types are ignored, so experiments/*.py package code
+# (ablations.py, param_comparison.py, __init__.py) stays tracked.
+experiments/**/*.pt
+experiments/**/*.png
+experiments/**/*.json
+experiments/**/*.txt
+experiments/**/*.yaml
+experiments/**/*.log
+
+# Keep the directory placeholders
+!checkpoints/.gitkeep
+!plots/.gitkeep
+!reports/.gitkeep
+!logs/.gitkeep
