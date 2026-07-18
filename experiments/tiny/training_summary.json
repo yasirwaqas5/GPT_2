@@ -1,0 +1,64 @@
+{
+  "experiment": "tiny",
+  "config": {
+    "name": "tiny",
+    "model": {
+      "n_embd": 128,
+      "n_head": 4,
+      "n_layer": 4,
+      "block_size": 128
+    },
+    "training": {
+      "dropout": 0.2,
+      "batch_size": 64,
+      "max_iters": 5000,
+      "max_lr": 0.0003,
+      "warmup_iters": 200,
+      "eval_interval": 250,
+      "eval_iters": 50,
+      "weight_decay": 0.1,
+      "grad_clip": 1.0
+    },
+    "pos_type": "learned",
+    "activation": "gelu"
+  },
+  "iterations": {
+    "final_iter": 4999,
+    "max_iters": 5000
+  },
+  "final": {
+    "train_loss": 3.235286235809326,
+    "val_loss": 4.79937219619751,
+    "perplexity": 121.43415675747717
+  },
+  "best": {
+    "val_loss": 4.693421840667725,
+    "iter": 1750
+  },
+  "throughput": {
+    "ms_per_iter": 3673.7290835661947,
+    "tokens_per_sec": 2230.332869235896
+  },
+  "gpu_stats": {},
+  "wall_time_sec": 18450.030784130096,
+  "reproducibility": {
+    "timestamp": "2026-07-18T07:05:26",
+    "seed": 1337,
+    "git_commit": "f23cdab92ccc72dd8db4db98980c15ea11806aed",
+    "device": "cpu",
+    "cuda_available": false,
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "torch": "2.12.0",
+      "numpy": "2.4.6",
+      "tiktoken": "0.13.0",
+      "matplotlib": "3.10.9",
+      "PyYAML": "6.0.3"
+    }
+  },
+  "checkpoints": {
+    "latest": "D:\\Mini-GPT2\\experiments\\tiny\\checkpoints\\latest.pt",
+    "best": "D:\\Mini-GPT2\\experiments\\tiny\\checkpoints\\best.pt"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "config_name": "tiny",
+  "model": {
+    "n_embd": 128,
+    "n_head": 4,
+    "n_layer": 4,
+    "block_size": 128
+  },
+  "mini": {
+    "total": 7241088,
+    "trainable": 7241088,
+    "embed": 6449280,
+    "attn": 262656,
+    "mlp": 526848,
+    "other": 2304
+  },
+  "gpt2_small": {
+    "total": 124412160,
+    "trainable": 124412160,
+    "embed": 39383808,
+    "attn": 28320768,
+    "mlp": 56669184,
+    "other": 38400
+  },
+  "ratio_to_gpt2_small": 17.181418041045767
+}

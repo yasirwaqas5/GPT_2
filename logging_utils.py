@@ -76,7 +76,7 @@ class _ColorFormatter(logging.Formatter):
             return super().format(record)
         color = _LEVEL_COLORS.get(record.levelno, "")
         asctime = self.formatTime(record, self.datefmt)
-        level = f"{color}{record.levelname:-7s}{_RESET}"
+        level = f"{color}{record.levelname:<7s}{_RESET}"
         msg = record.getMessage()
         return f"{_DIM}{asctime}{_RESET} | {level} | {msg}"
 

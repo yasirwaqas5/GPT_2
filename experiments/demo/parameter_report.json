@@ -1,0 +1,26 @@
+{
+  "config_name": "smoke",
+  "model": {
+    "n_embd": 32,
+    "n_head": 2,
+    "n_layer": 2,
+    "block_size": 32
+  },
+  "mini": {
+    "total": 1634528,
+    "trainable": 1634528,
+    "embed": 1609248,
+    "attn": 8256,
+    "mlp": 16704,
+    "other": 320
+  },
+  "gpt2_small": {
+    "total": 124412160,
+    "trainable": 124412160,
+    "embed": 39383808,
+    "attn": 28320768,
+    "mlp": 56669184,
+    "other": 38400
+  },
+  "ratio_to_gpt2_small": 76.1150374909454
+}

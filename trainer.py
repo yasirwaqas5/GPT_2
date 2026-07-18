@@ -118,47 +118,52 @@ def train_model(
     t0 = time.time()
     tokens_seen_window = 0
     last_iter = start_iter
-    for it in range(start_iter, max_iters):
-        last_iter = it
-        lr = get_lr(it)
-        for g in optimizer.param_groups:
-            g["lr"] = lr
+    try:
+        for it in range(start_iter, max_iters):
+            last_iter = it
+            lr = get_lr(it)
+            for g in optimizer.param_groups:
+                g["lr"] = lr
 
-        xb, yb = get_batch_fn("train", block_size, batch_size)
-        logits, loss = model(xb, yb)
-        optimizer.zero_grad(set_to_none=True)
-        loss.backward()
-
-        if track_diagnostics:
-            layer_norms = []
-            for block in model.blocks:
-                sq = sum((p.grad.norm() ** 2) for p in block.parameters() if p.grad is not None)
-                layer_norms.append(float(sq ** 0.5))
-            if it % eval_interval == 0:
-                grad_norm_history.append((it, layer_norms))
-
-        torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
-        optimizer.step()
-        tokens_seen_window += xb.numel()
-
-        if it % eval_interval == 0 or it == max_iters - 1:
-            elapsed = time.time() - t0
-            sec_per_iter = elapsed / max(1, (it if it > 0 else 1))
-            tok_per_sec = tokens_seen_window / max(elapsed, 1e-6) if it > 0 else 0.0
-            losses = estimate_loss(model, get_batch_fn, block_size, batch_size, eval_iters)
-            history.append((it, losses["train"], losses["val"], lr, sec_per_iter, tok_per_sec))
-            log.info(
-                f"[{tag}] step {it:5d} | train {losses['train']:.4f} | "
-                f"val {losses['val']:.4f} | lr {lr:.2e} | "
-                f"{sec_per_iter*1000:.1f} ms/it | {tok_per_sec:,.0f} tok/s"
-            )
+            xb, yb = get_batch_fn("train", block_size, batch_size)
+            logits, loss = model(xb, yb)
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
 
             if track_diagnostics:
-                _, _, acts = model(xb, yb, return_activations=True)
-                activation_history.append((it, acts))
+                layer_norms = []
+                for block in model.blocks:
+                    sq = sum((p.grad.norm() ** 2) for p in block.parameters() if p.grad is not None)
+                    layer_norms.append(float(sq ** 0.5))
+                if it % eval_interval == 0:
+                    grad_norm_history.append((it, layer_norms))
 
-            if on_eval is not None:
-                on_eval(it, losses, model, optimizer)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+            optimizer.step()
+            tokens_seen_window += xb.numel()
+
+            if it % eval_interval == 0 or it == max_iters - 1:
+                elapsed = time.time() - t0
+                sec_per_iter = elapsed / max(1, (it if it > 0 else 1))
+                tok_per_sec = tokens_seen_window / max(elapsed, 1e-6) if it > 0 else 0.0
+                losses = estimate_loss(model, get_batch_fn, block_size, batch_size, eval_iters)
+                history.append((it, losses["train"], losses["val"], lr, sec_per_iter, tok_per_sec))
+                log.info(
+                    f"[{tag}] step {it:5d} | train {losses['train']:.4f} | "
+                    f"val {losses['val']:.4f} | lr {lr:.2e} | "
+                    f"{sec_per_iter*1000:.1f} ms/it | {tok_per_sec:,.0f} tok/s"
+                )
+
+                if track_diagnostics:
+                    _, _, acts = model(xb, yb, return_activations=True)
+                    activation_history.append((it, acts))
+
+                if on_eval is not None:
+                    on_eval(it, losses, model, optimizer)
+    except KeyboardInterrupt:
+        # Graceful stop: return what we have so the caller can finalize
+        # checkpoints and reports, then resume later with --resume.
+        log.warning(f"[{tag}] interrupted at step {last_iter}; finalizing so the run can be resumed")
 
     gpu_stats: Dict[str, float] = {}
     if device == "cuda":

@@ -17,6 +17,7 @@ None of this touches the model, optimizer, or training loop numerics.
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -55,6 +56,22 @@ def write_json(obj: Dict, path: str | Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=2, default=str)
+
+
+def atomic_torch_save(payload: Dict, path: str | Path) -> None:
+    """Save ``payload`` to ``path`` atomically.
+
+    Writes to a temporary file in the same directory and then renames it over
+    ``path`` (``os.replace`` is atomic on a single volume). This guarantees the
+    checkpoint on disk is always a complete file: an interruption (Ctrl+C, power
+    loss, OOM) mid-write leaves the previous good checkpoint intact rather than a
+    truncated, unloadable one.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save(payload, tmp)
+    os.replace(tmp, path)
 
 
 # --------------------------------------------------------------------------- #
@@ -277,12 +294,32 @@ class CheckpointManager:
         }
 
     def save_latest(self, model, optimizer, it: int, val_loss: float) -> None:
-        torch.save(self._payload(model, optimizer, it, val_loss), self.expdir.latest_ckpt)
+        atomic_torch_save(self._payload(model, optimizer, it, val_loss), self.expdir.latest_ckpt)
         self._log.info("checkpoint: saved latest.pt @ step %d (val %.4f)", it, val_loss)
 
     def save_best(self, model, optimizer, it: int, val_loss: float) -> None:
-        torch.save(self._payload(model, optimizer, it, val_loss), self.expdir.best_ckpt)
+        atomic_torch_save(self._payload(model, optimizer, it, val_loss), self.expdir.best_ckpt)
         self._log.info("checkpoint: new best.pt @ step %d (val %.4f)", it, val_loss)
+
+    def seed_best_from_disk(self) -> None:
+        """Restore ``best_val`` / ``best_iter`` from an existing ``best.pt``.
+
+        Called on ``--resume`` so a resumed run does not overwrite an already-
+        better ``best.pt`` with its first post-resume evaluation. A missing or
+        unreadable ``best.pt`` is ignored (training continues either way).
+        """
+        p = self.expdir.best_ckpt
+        if not p.exists():
+            return
+        try:
+            ck = torch.load(p, map_location="cpu")
+            if "val_loss" in ck:
+                self.best_val = float(ck["val_loss"])
+                self.best_iter = ck.get("iter", self.best_iter)
+                self._log.info("resume: best.pt val %.4f @ step %s preserved",
+                               self.best_val, self.best_iter)
+        except Exception as exc:  # noqa: BLE001 — never let a bad best.pt block training
+            self._log.warning("resume: could not read best.pt (%s); ignoring", exc)
 
     def on_eval(self, it: int, losses: Dict[str, float], model, optimizer) -> None:
         """Callback invoked by ``train_model`` at each evaluation step."""

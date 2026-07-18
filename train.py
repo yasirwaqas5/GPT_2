@@ -272,6 +272,9 @@ def run_training(args: argparse.Namespace) -> None:
     t = cfg.training
     save_interval = args.save_interval if args.save_interval is not None else t.eval_interval
     ckpt_mgr = CheckpointManager(expdir, cfg, tokenizer.n_vocab, save_interval)
+    if args.resume or args.checkpoint:
+        # Preserve an already-better best.pt across a resume.
+        ckpt_mgr.seed_best_from_disk()
 
     t0 = time.time()
     result = train_model(
@@ -296,15 +299,33 @@ def run_training(args: argparse.Namespace) -> None:
     wall_time = time.time() - t0
     log.info("training complete")
 
-    # Final validation estimate.
-    final = estimate_loss(model, get_batch, cfg.model.block_size, t.batch_size, t.eval_iters)
+    def _safe(step: str, fn) -> None:
+        """Run a post-training step; log and continue if it fails.
+
+        Reliability: the incremental checkpoints are already on disk, so one
+        failing report/plot must never abort the remaining artifacts.
+        """
+        try:
+            fn()
+        except Exception as exc:  # noqa: BLE001 — isolate post-training steps
+            log.error(f"post-training step '{step}' failed: {exc}")
+
+    # Final validation estimate (fall back to the last recorded losses on error).
+    try:
+        final = estimate_loss(model, get_batch, cfg.model.block_size, t.batch_size, t.eval_iters)
+    except Exception as exc:  # noqa: BLE001
+        log.error(f"final estimate_loss failed: {exc}; using last recorded losses")
+        last = result["history"][-1] if result["history"] else None
+        final = {"train": last[1], "val": last[2]} if last else {"train": float("nan"), "val": float("nan")}
     log.info(f"final — train loss: {final['train']:.4f} | val loss: {final['val']:.4f}")
 
-    ckpt_mgr.finalize(model, result["optimizer"], result["final_iter"], final["val"])
-    save_plots(expdir, result, model, tokenizer, device)
-    save_reports(expdir, cfg, result, final, ckpt_mgr, param_report, repro, wall_time)
-    save_samples(expdir, model, tokenizer, device)
-    log_experiment_summary(expdir, final, ckpt_mgr, wall_time)
+    # Checkpoint finalize first (most important), then reports — each isolated.
+    _safe("checkpoint finalize",
+          lambda: ckpt_mgr.finalize(model, result["optimizer"], result["final_iter"], final["val"]))
+    _safe("plots", lambda: save_plots(expdir, result, model, tokenizer, device))
+    _safe("reports", lambda: save_reports(expdir, cfg, result, final, ckpt_mgr, param_report, repro, wall_time))
+    _safe("samples", lambda: save_samples(expdir, model, tokenizer, device))
+    _safe("summary", lambda: log_experiment_summary(expdir, final, ckpt_mgr, wall_time))
 
 
 def run_ablations(args: argparse.Namespace) -> None:

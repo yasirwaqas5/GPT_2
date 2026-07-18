@@ -1,0 +1,18 @@
+name: tiny
+model:
+  n_embd: 128
+  n_head: 4
+  n_layer: 4
+  block_size: 128
+training:
+  dropout: 0.2
+  batch_size: 64
+  max_iters: 5000
+  max_lr: 0.0003
+  warmup_iters: 200
+  eval_interval: 250
+  eval_iters: 50
+  weight_decay: 0.1
+  grad_clip: 1.0
+pos_type: learned
+activation: gelu

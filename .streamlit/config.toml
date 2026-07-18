@@ -1,15 +1,23 @@
 # Streamlit configuration for the Mini GPT-2 dashboard.
-# Wide layout is set in code via st.set_page_config(layout="wide"); this file
-# covers theme and server settings used at deploy time.
+# Wide layout is set in code via st.set_page_config(layout="wide"). This file
+# sets the base theme (sage / forest palette) and native widget styling
+# (radius / borders); fine-grained component styling lives in the injected CSS
+# in app.py. Native theme keys are used where possible so styling stays robust
+# across Streamlit versions.
 
 [theme]
-# Dark base — the dashboard was designed and verified against a dark theme.
-base = "dark"
-primaryColor = "#ff4b6e"
+base = "light"
+primaryColor = "#7B9669"
+backgroundColor = "#E6E6E6"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#3B4A38"
+linkColor = "#6B855A"
 font = "sans serif"
+baseRadius = "0.7rem"
+borderColor = "#D4D9CD"
+showWidgetBorder = true
 
 [server]
-# Deployment-friendly defaults (Streamlit Community Cloud / containers).
 headless = true
 
 [browser]

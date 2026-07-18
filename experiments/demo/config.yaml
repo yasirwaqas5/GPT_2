@@ -1,0 +1,18 @@
+name: smoke
+model:
+  n_embd: 32
+  n_head: 2
+  n_layer: 2
+  block_size: 32
+training:
+  dropout: 0.0
+  batch_size: 4
+  max_iters: 6
+  max_lr: 0.0003
+  warmup_iters: 2
+  eval_interval: 2
+  eval_iters: 2
+  weight_decay: 0.1
+  grad_clip: 1.0
+pos_type: learned
+activation: gelu
