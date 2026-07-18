@@ -267,17 +267,52 @@ a{ color:var(--sage-strong); }
   font-weight:650; padding:14px 8px 6px; }
 [data-testid="stSidebar"] hr{ border-color:rgba(255,255,255,.08); margin:14px 0; }
 
-/* sidebar nav = styled radio group */
-[data-testid="stSidebar"] [role="radiogroup"]{ gap:3px; }
+/* ---------------- Sidebar Navigation ---------------- */
+
+[data-testid="stSidebar"] [role="radiogroup"]{
+    gap:4px;
+}
+
 [data-testid="stSidebar"] [role="radiogroup"] > label{
-  display:flex; align-items:center; padding:9px 12px; margin:0; border-radius:9px;
-  color:var(--sidebar-muted); font-size:.9rem; font-weight:550; cursor:pointer;
-  transition:background .14s, color .14s; }
-[data-testid="stSidebar"] [role="radiogroup"] > label:hover{ background:rgba(255,255,255,.06); color:#fff; }
-[data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child{ display:none; }
+    display:flex;
+    align-items:center;
+    padding:10px 12px;
+    margin:0;
+    border-radius:10px;
+    transition:all .15s ease;
+    cursor:pointer;
+}
+
+/* Every piece of text inside the label */
+[data-testid="stSidebar"] [role="radiogroup"] > label *{
+    color:#E7ECE1 !important;
+    font-size:.92rem !important;
+    font-weight:550 !important;
+}
+
+/* Hover */
+
+[data-testid="stSidebar"] [role="radiogroup"] > label:hover{
+    background:rgba(255,255,255,.08);
+}
+
+/* Selected */
+
 [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked){
-  background:var(--sage); color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.18); }
-[data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) *{ color:#fff !important; }
+    background:#7B9669;
+    box-shadow:0 3px 10px rgba(0,0,0,.18);
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) *{
+    color:#FFFFFF !important;
+    font-weight:650 !important;
+}
+
+/* Hide radio circles */
+
+[data-testid="stSidebar"] input[type="radio"]{
+    display:none;
+}
 
 /* sidebar status */
 .status{ margin:6px 6px 0; padding:14px 15px; border-radius:var(--radius-sm);
@@ -523,7 +558,7 @@ def page_generate() -> None:
 
     with left:
         with st.container(border=True, key="card_gen_controls"):
-            prompt = st.text_area("Prompt", value="The future of AI is", height=132)
+            prompt = st.text_area("Prompt", value="To be, or not to", height=132)
             strategy = st.selectbox(
                 "Sampling strategy", STRATEGIES, format_func=lambda s: STRATEGY_LABELS[s]
             )
